@@ -3,8 +3,8 @@
 A cloud web application built with **Spring Boot**, **Thymeleaf**, **MySQL**, and **MongoDB Atlas** to manage training courses, student appointments, automated invoices, and user preferences.
 
 ## Live Demo
-- **Cloud URL:** *(Will be added after cloud deployment, just a minute)*
-- **GitHub Repository:** *(My GitHub repository URL, just a minute)*
+- **Cloud URL:** https://ayatech-cloud-academy.onrender.com/login
+- **GitHub Repository:** https://github.com/Ayat-Abumusameh/ayatech-cloud-academy
 
 ## Main Features & Modules (8 Modules)
 1. **Dashboard:** Role-based stats cards, live appointment status chart, and recent sessions.
