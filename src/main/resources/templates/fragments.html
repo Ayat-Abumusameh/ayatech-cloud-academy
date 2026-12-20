@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:fragment="head(pageTitle)">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title th:text="${pageTitle} + ' | AyaTech Academy'">AyaTech Academy</title>
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+        <link rel="manifest" th:href="@{/manifest.json}">
+        <script>
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js');
+            }
+        </script>
+    </head>
+    <body>
+        <aside th:fragment="sidebar" class="sidebar">
+            <div>
+                <h2>AyaTech Academy</h2>
+                <ul class="nav-links">
+                    <li><a th:href="@{/dashboard}">Dashboard</a></li>
+                    <li><a th:href="@{/appointments}">Appointments</a></li>
+                    <li><a th:href="@{/services}">Training Services</a></li>
+                    <li><a th:href="@{/instructors}">Instructors</a></li>
+                    <li><a th:href="@{/invoices}">Invoices & Billing</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/users}">Users & Roles</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/logs}">Activity Logs</a></li>
+                    <li><a th:href="@{/profile}">Profile & Preferences</a></li>
+                </ul>
+
+            </div>
+            <div style="margin-top: 20px;">
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-danger" style="width: 100%;">Logout</button>
+                </form>
+            </div>
+        </aside>
+
+        <div th:fragment="topbar(title)" class="topbar">
+            <h3 th:text="${title}">Page Title</h3>
+            <div>
+                <span style="color: var(--muted-color); font-size: 0.9rem;">Logged in as: </span>
+                <strong th:text="${currentUserEmail}">user@ayatech.com</strong>
+            </div>
+        </div>
+
+        <div th:fragment="alerts">
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+        </div>
+    </body>
+</html>

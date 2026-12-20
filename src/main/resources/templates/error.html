@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Error')}"></head>
+    <body>
+        <div class="auth-wrapper">
+            <div class="auth-box" style="text-align: center;">
+                <h2 style="color: #dc2626; margin-bottom: 12px;">Something Went Wrong</h2>
+                <p style="color: var(--muted-color); margin-bottom: 20px;" th:text="${errorMessage}">Unexpected error occurred.</p>
+                <a th:href="@{/dashboard}" class="btn btn-primary">Return to Dashboard</a>
+            </div>
+        </div>
+    </body>
+</html>

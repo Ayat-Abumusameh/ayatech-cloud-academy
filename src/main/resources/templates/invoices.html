@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Invoices')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Invoices & Automated Billing')}"></div>
+                <div th:replace="~{fragments :: alerts}"></div>
+
+                <div class="card" sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">
+                    <h4 style="margin-bottom: 14px;">Generate New Invoice (Automated Calculation + 10% Tax)</h4>
+                    <form th:action="@{/invoices/generate}" method="post">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Select Student</label>
+                                <select name="studentId" class="form-control" required>
+                                    <option th:each="st : ${students}" th:value="${st.id}" th:text="${st.fullName + ' (' + st.email + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Discount Percentage (%)</label>
+                                <input type="number" name="discountPercent" value="0" min="0" max="100" step="1" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Select Services Included:</label>
+                            <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px;">
+                                <label th:each="s : ${services}" style="font-weight: normal; cursor: pointer;">
+                                    <input type="checkbox" name="serviceIds" th:value="${s.id}">
+                                    <span th:text="${s.title + ' ($' + s.price + ')'}"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Calculate & Issue Invoice</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <form th:action="@{/invoices}" method="get" class="form-grid" style="margin-bottom: 14px;" sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">
+                        <input type="text" name="studentName" th:value="${studentName}" class="form-control" placeholder="Search by student name...">
+                        <button type="submit" class="btn btn-secondary">Search Invoices</button>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Student</th>
+                                <th>Services</th>
+                                <th>Subtotal</th>
+                                <th>Discount</th>
+                                <th>Tax (10%)</th>
+                                <th>Final Total</th>
+                                <th>Date</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="inv : ${invoicePage.content}">
+                                <td th:text="'#' + ${inv.id}"></td>
+                                <td th:text="${inv.student.fullName}"></td>
+                                <td th:text="${inv.serviceNames}"></td>
+                                <td th:text="'$' + ${inv.subtotal}"></td>
+                                <td th:text="${inv.discountPercent} + '%'"></td>
+                                <td th:text="'$' + ${inv.taxAmount}"></td>
+                                <td><strong style="color: var(--primary-color);" th:text="'$' + ${inv.totalAmount}"></strong></td>
+                                <td th:text="${#temporals.format(inv.issuedAt, 'yyyy-MM-dd HH:mm')}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" th:if="${invoicePage.totalPages > 1}">
+                        <a th:each="i : ${#numbers.sequence(0, invoicePage.totalPages - 1)}"
+                           th:href="@{/invoices(page=${i}, studentName=${studentName})}"
+                           th:text="${i + 1}"
+                           th:classappend="${i == invoicePage.number} ? 'active' : ''"></a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Instructors')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Academy Instructors Directory')}"></div>
+                <div class="stats-grid">
+                    <div class="card" th:each="inst : ${instructors}">
+                        <h3 style="color: var(--primary-color); margin-bottom: 6px;" th:text="${inst.fullName}"></h3>
+                        <p style="color: var(--muted-color); font-size: 0.9rem; margin-bottom: 12px;" th:text="${inst.email}"></p>
+                        <span class="badge badge-CONFIRMED">Certified Instructor</span>
+                        <div style="margin-top: 14px;" sec:authorize="hasRole('STUDENT')">
+                            <a th:href="@{/appointments}" class="btn btn-primary btn-sm">Book a Session</a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

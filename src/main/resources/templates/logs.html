@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Activity Logs')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Activity Logs (MongoDB NoSQL)')}"></div>
+
+                <div class="card">
+                    <form th:action="@{/logs}" method="get" class="form-grid" style="margin-bottom: 14px;">
+                        <input type="text" name="action" th:value="${action}" class="form-control" placeholder="Filter by action type (e.g., BOOK, BULK, INVOICE)...">
+                        <button type="submit" class="btn btn-secondary">Filter Logs</button>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Actor Email</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="log : ${logPage.content}">
+                                <td th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                                <td th:text="${log.actorEmail}"></td>
+                                <td><span class="badge badge-CONFIRMED" th:text="${log.action}"></span></td>
+                                <td th:text="${log.details}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" th:if="${logPage.totalPages > 1}">
+                        <a th:each="i : ${#numbers.sequence(0, logPage.totalPages - 1)}"
+                           th:href="@{/logs(page=${i}, action=${action})}"
+                           th:text="${i + 1}"
+                           th:classappend="${i == logPage.number} ? 'active' : ''"></a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

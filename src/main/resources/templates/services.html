@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Training Services')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Training Services Catalog')}"></div>
+                <div th:replace="~{fragments :: alerts}"></div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                        <h4>Available Services</h4>
+                        <a sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')" th:href="@{/services/new}" class="btn btn-primary">+ Add New Service</a>
+                    </div>
+
+                    <form th:action="@{/services}" method="get" class="form-grid" style="margin-bottom: 16px;">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search title...">
+                        <input type="text" name="category" th:value="${category}" class="form-control" placeholder="Filter by category...">
+                        <select name="sortBy" class="form-control">
+                            <option value="id" th:selected="${sortBy == 'id'}">Sort by Default</option>
+                            <option value="price" th:selected="${sortBy == 'price'}">Sort by Price</option>
+                            <option value="title" th:selected="${sortBy == 'title'}">Sort by Title</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary">Search & Sort</button>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Duration</th>
+                                <th>Price ($)</th>
+                                <th sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${servicePage.content}">
+                                <td>
+                                    <strong th:text="${s.title}"></strong><br>
+                                    <small style="color: var(--muted-color);" th:text="${s.description}"></small>
+                                </td>
+                                <td th:text="${s.category}"></td>
+                                <td th:text="${s.durationMinutes + ' mins'}"></td>
+                                <td th:text="'$' + ${s.price}"></td>
+                                <td sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">
+                                    <a th:href="@{/services/edit/{id}(id=${s.id})}" class="btn btn-secondary btn-sm">Edit</a>
+                                    <form th:action="@{/services/delete/{id}(id=${s.id})}" method="post" style="display:inline;" onsubmit="return confirm('Delete this service?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" th:if="${servicePage.totalPages > 1}">
+                        <a th:each="i : ${#numbers.sequence(0, servicePage.totalPages - 1)}"
+                           th:href="@{/services(page=${i}, keyword=${keyword}, category=${category}, sortBy=${sortBy})}"
+                           th:text="${i + 1}"
+                           th:classappend="${i == servicePage.number} ? 'active' : ''"></a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Users & Roles')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Manage Users & Roles')}"></div>
+                <div th:replace="~{fragments :: alerts}"></div>
+
+                <div class="card">
+                    <h4 style="margin-bottom: 14px;">Add New User / Instructor</h4>
+                    <form th:action="@{/users/create}" method="post" class="form-grid">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="fullName" class="form-control" placeholder="Eng. Sara Ali" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="sara@ayatech.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" name="password" class="form-control" minlength="6" placeholder="••••••" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Role</label>
+                            <select name="role" class="form-control" required>
+                                <option value="INSTRUCTOR">INSTRUCTOR</option>
+                                <option value="STUDENT">STUDENT</option>
+                                <option value="ADMIN">ADMIN</option>
+                            </select>
+                        </div>
+                        <div style="grid-column: 1 / -1;">
+                            <button type="submit" class="btn btn-primary">+ Create Account</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Current Role</th>
+                                <th>Account Status</th>
+                                <th>Change Role</th>
+                                <th>Toggle Active</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="u : ${users}">
+                                <td th:text="${u.id}"></td>
+                                <td th:text="${u.fullName}"></td>
+                                <td th:text="${u.email}"></td>
+                                <td><strong th:text="${u.role}"></strong></td>
+                                <td>
+                                    <span class="badge" th:classappend="${u.active} ? 'badge-COMPLETED' : 'badge-CANCELLED'"
+                                          th:text="${u.active} ? 'ACTIVE' : 'DISABLED'"></span>
+                                </td>
+                                <td>
+                                    <form th:action="@{/users/role/{id}(id=${u.id})}" method="post" style="display: flex; gap: 6px;">
+                                        <select name="role" class="form-control" style="padding: 4px 8px;">
+                                            <option value="ADMIN" th:selected="${u.role == 'ADMIN'}">ADMIN</option>
+                                            <option value="INSTRUCTOR" th:selected="${u.role == 'INSTRUCTOR'}">INSTRUCTOR</option>
+                                            <option value="STUDENT" th:selected="${u.role == 'STUDENT'}">STUDENT</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form th:action="@{/users/toggle/{id}(id=${u.id})}" method="post">
+                                        <button type="submit" class="btn btn-secondary btn-sm"
+                                                th:text="${u.active} ? 'Disable' : 'Enable'"></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

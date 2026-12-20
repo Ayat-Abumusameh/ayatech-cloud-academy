@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{fragments :: head('Service Form')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Add / Edit Training Service')}"></div>
+
+                <div class="card" style="max-width: 600px;">
+                    <form th:action="@{/services/save}" th:object="${trainingService}" method="post">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="form-group">
+                            <label>Service Title</label>
+                            <input type="text" th:field="*{title}" class="form-control" required>
+                            <div class="error-text" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Category</label>
+                            <input type="text" th:field="*{category}" class="form-control" placeholder="e.g., Backend, DevOps, Mentorship" required>
+                            <div class="error-text" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Price ($)</label>
+                                <input type="number" step="0.01" th:field="*{price}" class="form-control" required>
+                                <div class="error-text" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Duration (Minutes)</label>
+                                <input type="number" th:field="*{durationMinutes}" class="form-control" required>
+                                <div class="error-text" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Save Service</button>
+                        <a th:href="@{/services}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

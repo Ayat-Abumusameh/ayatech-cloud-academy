@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Dashboard')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Dashboard Overview')}"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" sec:authorize="hasRole('ADMIN')">
+                        <h4>Total Users</h4>
+                        <div class="value" th:text="${totalUsers}">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Training Services</h4>
+                        <div class="value" th:text="${totalServices}">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Appointments</h4>
+                        <div class="value" th:text="${totalAppointments}">0</div>
+                    </div>
+                    <div class="stat-card" sec:authorize="hasRole('ADMIN')">
+                        <h4>Total Revenue</h4>
+                        <div class="value" th:text="'$' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">$0.00</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4 style="margin-bottom: 16px;">Appointments by Status</h4>
+                    <div style="display: flex; flex-direction: column; gap: 14px;"
+                         th:with="maxVal=${totalAppointments > 0 ? totalAppointments : 1}">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:4px;">
+                                <span>Pending</span><strong th:text="${pendingCount}">0</strong>
+                            </div>
+                            <div style="background: var(--border-color); border-radius: 8px; height: 18px; overflow: hidden;">
+                                <div th:style="'background:#f59e0b; height:100%; width:' + (${pendingCount} * 100 / ${maxVal}) + '%;'"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:4px;">
+                                <span>Confirmed</span><strong th:text="${confirmedCount}">0</strong>
+                            </div>
+                            <div style="background: var(--border-color); border-radius: 8px; height: 18px; overflow: hidden;">
+                                <div th:style="'background:#3b82f6; height:100%; width:' + (${confirmedCount} * 100 / ${maxVal}) + '%;'"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:4px;">
+                                <span>Completed</span><strong th:text="${completedCount}">0</strong>
+                            </div>
+                            <div style="background: var(--border-color); border-radius: 8px; height: 18px; overflow: hidden;">
+                                <div th:style="'background:#10b981; height:100%; width:' + (${completedCount} * 100 / ${maxVal}) + '%;'"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:4px;">
+                                <span>Cancelled</span><strong th:text="${cancelledCount}">0</strong>
+                            </div>
+                            <div style="background: var(--border-color); border-radius: 8px; height: 18px; overflow: hidden;">
+                                <div th:style="'background:#ef4444; height:100%; width:' + (${cancelledCount} * 100 / ${maxVal}) + '%;'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4 style="margin-bottom: 12px;">Recent Appointments</h4>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Service</th>
+                                <th>Instructor</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="app : ${recentAppointments}">
+                                <td th:text="${app.student.fullName}"></td>
+                                <td th:text="${app.service.title}"></td>
+                                <td th:text="${app.instructor.fullName}"></td>
+                                <td th:text="${#temporals.format(app.appointmentTime, 'yyyy-MM-dd HH:mm')}"></td>
+                                <td><span class="badge" th:classappend="'badge-' + ${app.status}" th:text="${app.status}"></span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>
+

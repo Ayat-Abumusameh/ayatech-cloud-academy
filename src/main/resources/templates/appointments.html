@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <head th:replace="~{fragments :: head('Appointments')}"></head>
+    <body th:classappend="${userPref != null && userPref.theme == 'dark'} ? 'dark-theme' : ''">
+        <div class="app-layout">
+            <aside th:replace="~{fragments :: sidebar}"></aside>
+            <main class="main-content">
+                <div th:replace="~{fragments :: topbar('Appointments & Bulk Operations')}"></div>
+                <div th:replace="~{fragments :: alerts}"></div>
+
+                <div class="card">
+                    <h4 style="margin-bottom: 14px;">Book New Training Session</h4>
+                    <form th:action="@{/appointments/book}" method="post" class="form-grid">
+                        <div class="form-group">
+                            <label>Training Service</label>
+                            <select name="serviceId" class="form-control" required>
+                                <option th:each="s : ${services}" th:value="${s.id}" th:text="${s.title + ' ($' + s.price + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Instructor</label>
+                            <select name="instructorId" class="form-control" required>
+                                <option th:each="inst : ${instructors}" th:value="${inst.id}" th:text="${inst.fullName}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date & Time</label>
+                            <input type="datetime-local" name="appointmentTime" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Notes</label>
+                            <input type="text" name="notes" class="form-control" placeholder="Topic or goals...">
+                        </div>
+                        <div style="grid-column: 1 / -1;">
+                            <button type="submit" class="btn btn-primary">Confirm Booking & Sync Cloud</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <form th:action="@{/appointments}" method="get" class="form-grid" style="margin-bottom: 16px;">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search by service...">
+                        <select name="status" class="form-control">
+                            <option value="">All Statuses</option>
+                            <option value="PENDING" th:selected="${status == 'PENDING'}">PENDING</option>
+                            <option value="CONFIRMED" th:selected="${status == 'CONFIRMED'}">CONFIRMED</option>
+                            <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">COMPLETED</option>
+                            <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">CANCELLED</option>
+                        </select>
+                        <select name="sortDir" class="form-control">
+                            <option value="desc" th:selected="${sortDir == 'desc'}">Newest First</option>
+                            <option value="asc" th:selected="${sortDir == 'asc'}">Oldest First</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary">Filter & Sort</button>
+                    </form>
+
+                    <form id="bulkForm" th:action="@{/appointments/bulk}" method="post" onsubmit="return confirm('Apply bulk action to selected appointments?');">
+                        <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;" sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">
+                            <select name="bulkAction" class="form-control" style="max-width: 220px;" required>
+                                <option value="CONFIRMED">Bulk Confirm Selected</option>
+                                <option value="COMPLETED">Bulk Complete Selected</option>
+                                <option value="CANCELLED">Bulk Cancel Selected</option>
+                                <option value="DELETE">Bulk Delete Selected</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary">Execute Bulk Action</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">Select</th>
+                                <th>Student</th>
+                                <th>Service</th>
+                                <th>Instructor</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Weather Info</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="app : ${appointmentPage.content}">
+                                <td sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')">
+                                    <input type="checkbox" form="bulkForm" name="selectedIds" th:value="${app.id}">
+                                </td>
+                                <td th:text="${app.student.fullName}"></td>
+                                <td th:text="${app.service.title}"></td>
+                                <td th:text="${app.instructor.fullName}"></td>
+                                <td th:text="${#temporals.format(app.appointmentTime, 'yyyy-MM-dd HH:mm')}"></td>
+                                <td><span class="badge" th:classappend="'badge-' + ${app.status}" th:text="${app.status}"></span></td>
+                                <td style="font-size: 0.82rem; color: var(--muted-color);" th:text="${app.externalContextInfo}"></td>
+                                <td style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                    <a sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')"
+                                       th:href="@{/appointments/edit/{id}(id=${app.id})}"
+                                       class="btn btn-secondary btn-sm">Edit</a>
+
+                                    <form sec:authorize="hasAnyRole('ADMIN','INSTRUCTOR')"
+                                          th:action="@{/appointments/delete/{id}(id=${app.id})}"
+                                          method="post" style="display:inline;"
+                                          onsubmit="return confirm('Delete this appointment?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+
+                                    <form sec:authorize="hasRole('STUDENT')"
+                                          th:if="${app.status == 'PENDING'}"
+                                          th:action="@{/appointments/status/{id}(id=${app.id})}"
+                                          method="post" style="display:inline;">
+                                        <input type="hidden" name="newStatus" value="CANCELLED">
+                                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" th:if="${appointmentPage.totalPages > 1}">
+                        <a th:each="i : ${#numbers.sequence(0, appointmentPage.totalPages - 1)}"
+                           th:href="@{/appointments(page=${i}, status=${status}, keyword=${keyword}, sortDir=${sortDir})}"
+                           th:text="${i + 1}"
+                           th:classappend="${i == appointmentPage.number} ? 'active' : ''"></a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>
