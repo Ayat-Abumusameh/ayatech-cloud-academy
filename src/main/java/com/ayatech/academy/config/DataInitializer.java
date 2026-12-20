@@ -65,10 +65,12 @@ public class DataInitializer implements CommandLineRunner {
             student.setRole("STUDENT");
             userRepository.save(student);
 
-            // Save default user preferences in MongoDB
-            preferenceRepository.save(new UserPreference("adminAyat@ayatech.com"));
-            preferenceRepository.save(new UserPreference("instructorSalah@ayatech.com"));
-            preferenceRepository.save(new UserPreference("studentHuda@ayatech.com"));
+            // Save default user preferences in MongoDB only if collection is empty
+            if (preferenceRepository.count() == 0) {
+                preferenceRepository.save(new UserPreference("adminAyat@ayatech.com"));
+                preferenceRepository.save(new UserPreference("instructorSalah@ayatech.com"));
+                preferenceRepository.save(new UserPreference("studentHuda@ayatech.com"));
+            }
 
             // Save first log message in MongoDB
             logRepository.save(new ActivityLog("SYSTEM", "INIT", "Default accounts and sample data added."));

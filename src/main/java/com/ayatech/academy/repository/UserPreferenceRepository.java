@@ -11,5 +11,13 @@ import java.util.Optional;
 public interface UserPreferenceRepository extends MongoRepository<UserPreference, String> {
 
     // Find saved preferences for a specific user by their email
-    Optional<UserPreference> findByUserEmail(String userEmail);
+//    Optional<UserPreference> findByUserEmail(String userEmail);
+
+    // Find the first saved preference document for a user email
+    Optional<UserPreference> findFirstByUserEmail(String userEmail);
+
+    // Alias method used across controllers and interceptors
+    default Optional<UserPreference> findByUserEmail(String userEmail) {
+        return findFirstByUserEmail(userEmail);
+    }
 }
