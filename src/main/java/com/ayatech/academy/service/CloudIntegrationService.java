@@ -31,6 +31,7 @@ public class CloudIntegrationService implements CloudService {
             String weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=31.3462&longitude=34.3063&current_weather=true";
             Map<String, Object> response = restClient.get()
                     .uri(URI.create(weatherUrl))
+                    .header("User-Agent", "AyaTechCloudAcademy/1.0")
                     .retrieve()
                     .body(Map.class);
 
